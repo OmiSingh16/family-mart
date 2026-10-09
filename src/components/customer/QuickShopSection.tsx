@@ -144,7 +144,7 @@ export function QuickShopSection() {
                 type="button"
                 onClick={() => handleAddBundle(bundle)}
                 disabled={isLoading}
-                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-2xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 flex h-12 w-3/5 items-center justify-center gap-2 rounded-2xl font-semibold text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                 style={{
                   background: isAdded
                     ? 'linear-gradient(135deg, #22c55e, #16a34a)'

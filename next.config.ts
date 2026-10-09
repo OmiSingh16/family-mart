@@ -2,18 +2,22 @@
 const nextConfig = {
   images: {
     remotePatterns: [
+      // Supabase Storage
       {
         protocol: 'https',
         hostname: '*.supabase.co',
         pathname: '/storage/v1/object/public/**',
       },
+      // ⭐ ImageKit.io — MAIN
+      {
+        protocol: 'https',
+        hostname: 'ik.imagekit.io',
+        pathname: '/**',
+      },
+      // Fallback (existing products ke liye)
       {
         protocol: 'https',
         hostname: 'placehold.co',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
       },
     ],
     formats: ['image/avif', 'image/webp'],

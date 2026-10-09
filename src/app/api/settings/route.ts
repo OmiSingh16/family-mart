@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getStoreSettings } from '@/lib/supabase/queries';
 
-export const revalidate = 300; // cache 5 minutes
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {

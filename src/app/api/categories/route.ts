@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCategories } from '@/lib/supabase/queries';
 
-export const revalidate = 60; // ISR — cache 60 seconds
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {

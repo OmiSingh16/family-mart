@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveOffers } from '@/lib/supabase/queries';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {

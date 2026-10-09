@@ -39,12 +39,14 @@ export function CartDrawer() {
 
   return (
     <Sheet open={isOpen} onOpenChange={closeCart}>
-      <SheetContent className="flex w-full flex-col sm:max-w-md">
-        <SheetHeader>
+      <SheetContent className="flex w-full flex-col p-0 sm:max-w-md">
+        {/* Header with padding */}
+        <SheetHeader className="border-b px-5 py-4">
           <SheetTitle>Your Cart ({displayTotals.items_count})</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto py-4">
+        {/* Body with padding */}
+        <div className="flex-1 overflow-y-auto px-5 py-4">
           {displayItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <ShoppingCart className="mb-4 h-12 w-12 text-gray-300" />
@@ -109,8 +111,9 @@ export function CartDrawer() {
           )}
         </div>
 
+        {/* Footer with padding */}
         {displayItems.length > 0 && (
-          <div className="space-y-2 border-t pt-4">
+          <div className="space-y-2 border-t px-5 py-4">
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
               <span>{formatCurrency(displayTotals.subtotal)}</span>

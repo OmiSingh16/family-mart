@@ -9,12 +9,22 @@ export function CategoryTile({ category }: Props) {
   return (
     <Link
       href={`/category/${category.slug}`}
-      className="group flex flex-col items-center gap-2 rounded-xl border bg-white p-4 transition-all hover:-translate-y-1 hover:border-brand-green-300 hover:shadow-md"
+      className="clay-card group flex flex-col items-center gap-3 p-4 transition-all"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-green-50 text-2xl transition-transform group-hover:scale-110">
+      <div
+        className="flex h-16 w-16 items-center justify-center rounded-2xl text-3xl transition-transform group-hover:scale-110"
+        style={{
+          background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+          boxShadow:
+            'inset -2px -2px 6px rgba(255,255,255,0.8), inset 2px 2px 6px rgba(22,163,74,0.1)',
+        }}
+      >
         {category.icon ?? '🛒'}
       </div>
-      <span className="line-clamp-2 text-center text-xs font-medium text-gray-700 group-hover:text-brand-green-700 sm:text-sm">
+      <span
+        className="line-clamp-2 text-center text-xs font-semibold sm:text-sm"
+        style={{ color: '#374151' }}
+      >
         {category.name}
       </span>
     </Link>

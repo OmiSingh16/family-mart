@@ -4,6 +4,7 @@ import { getProducts, getCategories } from '@/lib/supabase/queries';
 import { ProductGrid } from '@/components/customer/ProductGrid';
 import { SearchBar } from '@/components/customer/SearchBar';
 
+
 export const revalidate = 30;
 
 interface Props {

@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
 import { AddToCartButton } from './AddToCartButton';
 import { formatCurrency } from '@/lib/format';
 import type { Product } from '@/types/database';
@@ -19,11 +18,11 @@ export function ProductCard({ product, priority = false }: Props) {
     product.stock_quantity <= product.low_stock_threshold;
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
+    <div className="clay-card group flex flex-col overflow-hidden">
       {/* Image */}
       <Link
         href={`/product/${product.slug}`}
-        className="relative block aspect-square overflow-hidden bg-gray-50"
+        className="relative block aspect-square overflow-hidden"
       >
         {product.image_url ? (
           <Image
@@ -32,7 +31,7 @@ export function ProductCard({ product, priority = false }: Props) {
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-4xl">
@@ -40,44 +39,71 @@ export function ProductCard({ product, priority = false }: Props) {
           </div>
         )}
 
-        {/* Badges */}
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
-          {hasDiscount && (
-            <Badge className="bg-brand-orange-500 text-white hover:bg-brand-orange-600">
-              {Math.round(product.discount_percent)}% OFF
-            </Badge>
-          )}
-          {isLowStock && (
-            <Badge variant="outline" className="bg-white text-orange-600">
-              Only {product.stock_quantity} left
-            </Badge>
-          )}
-        </div>
+        {/* Discount badge */}
+        {hasDiscount && (
+          <div
+            className="absolute left-3 top-3 rounded-xl px-2.5 py-1 text-xs font-bold"
+            style={{
+              background: 'linear-gradient(135deg, #f97316, #ea580c)',
+              color: '#ffffff',
+              boxShadow:
+                '4px 4px 10px rgba(249,115,22,0.4), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.3)',
+            }}
+          >
+            {Math.round(product.discount_percent)}% OFF
+          </div>
+        )}
+
+        {/* Low stock badge */}
+        {isLowStock && (
+          <div
+            className="absolute right-3 top-3 rounded-xl px-2.5 py-1 text-xs font-semibold"
+            style={{
+              background: '#fef3c7',
+              color: '#b45309',
+              boxShadow:
+                '3px 3px 8px rgba(0,0,0,0.08), inset -1px -1px 3px rgba(0,0,0,0.05), inset 1px 1px 3px rgba(255,255,255,0.9)',
+            }}
+          >
+            Only {product.stock_quantity} left
+          </div>
+        )}
       </Link>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 p-4">
         <Link href={`/product/${product.slug}`}>
-          <h3 className="line-clamp-2 text-sm font-medium text-gray-900 transition-colors hover:text-brand-green-700">
+          <h3
+            className="line-clamp-2 text-sm font-semibold transition-colors hover:text-emerald-600"
+            style={{ color: '#111827' }}
+          >
             {product.name}
           </h3>
         </Link>
 
-        <p className="text-xs text-gray-500">{product.unit}</p>
+        <p className="text-xs font-medium" style={{ color: '#6b7280' }}>
+          {product.unit}
+        </p>
 
         {/* Price */}
         <div className="flex items-baseline gap-2">
-          <span className="text-base font-bold text-gray-900">
+          <span
+            className="text-lg font-bold"
+            style={{ color: '#111827' }}
+          >
             {formatCurrency(product.selling_price)}
           </span>
           {hasDiscount && (
-            <span className="text-xs text-gray-400 line-through">
+            <span
+              className="text-xs line-through"
+              style={{ color: '#9ca3af' }}
+            >
               {formatCurrency(product.mrp)}
             </span>
           )}
         </div>
 
-        {/* Add to Cart */}
+        {/* Add to cart */}
         <div className="mt-auto pt-2">
           <AddToCartButton product={product} size="sm" />
         </div>

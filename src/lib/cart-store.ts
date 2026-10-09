@@ -11,6 +11,7 @@ interface CartState {
   isOpen: boolean;
 
   addItem: (product: Product, quantity?: number) => void;
+  addBundle: (products: Product[], bundleName: string) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   incrementQuantity: (productId: string) => void;
@@ -66,11 +67,46 @@ export const useCartStore = create<CartState>()(
         });
       },
 
+      // ⭐ NEW: Add bundle
+      addBundle: (products, bundleName) => {
+        set((state) => {
+          const newItems = [...state.items];
+
+          products.forEach((product) => {
+            const existingIndex = newItems.findIndex(
+              (item) => item.product_id === product.id
+            );
+
+            if (existingIndex >= 0) {
+              newItems[existingIndex] = {
+                ...newItems[existingIndex],
+                quantity: Math.min(
+                  newItems[existingIndex].quantity + 1,
+                  product.stock_quantity
+                ),
+              };
+            } else {
+              newItems.push({
+                product_id: product.id,
+                name: product.name,
+                slug: product.slug,
+                unit: product.unit,
+                image_url: product.image_url,
+                selling_price: product.selling_price,
+                mrp: product.mrp,
+                quantity: 1,
+                stock_quantity: product.stock_quantity,
+              });
+            }
+          });
+
+          return { items: newItems };
+        });
+      },
+
       removeItem: (productId) => {
         set((state) => ({
-          items: state.items.filter(
-            (item) => item.product_id !== productId
-          ),
+          items: state.items.filter((item) => item.product_id !== productId),
         }));
       },
 
@@ -153,14 +189,14 @@ export const useCartStore = create<CartState>()(
     {
       name: CART_STORAGE_KEY,
       storage: createJSONStorage(() =>
-  typeof window !== 'undefined'
-    ? window.localStorage
-    : {
-        getItem: () => null,
-        setItem: () => {},
-        removeItem: () => {},
-      }
-),
+        typeof window !== 'undefined'
+          ? window.localStorage
+          : {
+              getItem: () => null,
+              setItem: () => {},
+              removeItem: () => {},
+            }
+      ),
       partialize: (state) => ({ items: state.items }),
     }
   )

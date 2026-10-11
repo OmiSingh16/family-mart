@@ -19,7 +19,7 @@ export function OfferBanner({ offer, productSlug }: Props) {
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex-1">
           {offer.discount_text && (
-            <Badge className="mb-2 bg-white/20 text-white backdrop-blur hover:bg-white/30">
+            <Badge className="mb-2 bg-transparent/20 text-white backdrop-blur hover:bg-transparent/30">
               {offer.discount_text}
             </Badge>
           )}
@@ -34,7 +34,7 @@ export function OfferBanner({ offer, productSlug }: Props) {
         </div>
 
         {offer.image_url && (
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/20 backdrop-blur md:h-24 md:w-24">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-transparent/20 backdrop-blur md:h-24 md:w-24">
             <Image
               src={offer.image_url}
               alt={offer.title}

@@ -39,7 +39,7 @@ export default async function HomePage() {
   const deliveryRadius = settings?.delivery_radius_km ?? DELIVERY_RADIUS_KM;
 
   return (
-    <div className="bg-gradient-to-b from-emerald-50/40 via-white to-orange-50/30">
+    <div style={{ background: 'transparent' }}>
       {/* ============================== HERO ============================== */}
       {/* ============================== HERO ============================== */}
 <section className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-orange-50">
@@ -350,7 +350,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            {/* <div className="grid gap-5 md:grid-cols-2">
               {offers.slice(0, 2).map((offer) => {
                 const product = offerProducts.find(
                   (p) => p.id === offer.product_id
@@ -363,7 +363,7 @@ export default async function HomePage() {
                   />
                 );
               })}
-            </div>
+            </div> */}
 
             {offerProducts.length > 0 && (
               <div className="mt-10">
@@ -642,7 +642,7 @@ export default async function HomePage() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-14 w-3/5 items-center justify-center gap-2 rounded-2xl px-8 text-base font-bold transition-all hover:-translate-y-1 sm:w-auto"
+              className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-8 text-base font-bold transition-all hover:-translate-y-1 sm:w-auto"
               style={{
                 background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)',
                 color: '#16a34a',

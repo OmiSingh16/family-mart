@@ -11,6 +11,8 @@ import {
   Phone,
   Home,
   ShoppingBag,
+  ArrowLeft,
+  Sparkles,
 } from 'lucide-react';
 import { useCartStore } from '@/lib/cart-store';
 import { useHydration } from '@/hooks/useHydration';
@@ -18,14 +20,8 @@ import { useGeolocation } from '@/hooks/useGeolocation';
 import { useDistance } from '@/hooks/useDistance';
 import { MapPicker } from '@/components/customer/MapPicker';
 import { DistanceBadge } from '@/components/customer/DistanceBadge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { formatCurrency } from '@/lib/format';
-import {
-  buildOrderMessage,
-  buildWhatsAppLink,
-} from '@/lib/whatsapp';
+import { buildOrderMessage, buildWhatsAppLink } from '@/lib/whatsapp';
 import { WHATSAPP_NUMBER } from '@/lib/constants';
 import { toast } from 'sonner';
 
@@ -57,22 +53,19 @@ export default function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  // Auto-check distance when location changes
-useEffect(() => {
-  if (location) {
-    distance.checkDistance(location.lat, location.lng);
-  }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [location?.lat, location?.lng]); // ✅ Only lat/lng dependencies
+  useEffect(() => {
+    if (location) {
+      distance.checkDistance(location.lat, location.lng);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location?.lat, location?.lng]);
 
-  // Auto-request geolocation on mount
   useEffect(() => {
     if (geo.lat && geo.lng && !location) {
       setLocation({ lat: geo.lat, lng: geo.lng });
     }
   }, [geo.lat, geo.lng, location]);
 
-  // Redirect if cart empty
   useEffect(() => {
     if (hydrated && items.length === 0) {
       router.replace('/cart');
@@ -112,7 +105,6 @@ useEffect(() => {
 
       const whatsappLink = buildWhatsAppLink(WHATSAPP_NUMBER, message);
 
-      // Log order to DB (fire-and-forget)
       fetch('/api/orders/log', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -139,10 +131,8 @@ useEffect(() => {
         }),
       }).catch((err) => console.error('Order log failed:', err));
 
-      // Open WhatsApp
       window.open(whatsappLink, '_blank');
 
-      // Clear cart and redirect
       clearCart();
       router.push('/order-success');
     } catch (error) {
@@ -155,8 +145,8 @@ useEffect(() => {
   if (!hydrated) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="h-10 w-48 animate-pulse rounded bg-gray-200" />
-        <div className="mt-8 h-96 animate-pulse rounded-lg bg-gray-100" />
+        <div className="h-10 w-48 animate-pulse rounded-2xl bg-gray-200" />
+        <div className="mt-8 h-96 animate-pulse rounded-3xl bg-gray-100" />
       </div>
     );
   }
@@ -166,231 +156,489 @@ useEffect(() => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 md:py-8">
-      <h1 className="font-display text-3xl font-bold text-gray-900">
+    <div
+      className="min-h-screen py-8 md:py-12"
+      style={{
+        background:
+          'linear-gradient(135deg, #f0fdf4 0%, #ffffff 50%, #fff7ed 100%)',
+      }}
+    >
+<div className="container mx-auto px-4">
+  {/* Header Row: Back button + Centered title */}
+  <div className="relative mb-10">
+    {/* Back button — absolute left */}
+    <Link
+      href="/cart"
+      className="absolute left-0 top-1 inline-flex items-center gap-2 rounded-2xl bg-transparent px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5"
+      style={{
+        color: '#16a34a',
+        boxShadow:
+          '4px 4px 12px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.9)',
+      }}
+    >
+      <ArrowLeft className="h-4 w-4" />
+      <span className="hidden sm:inline">Back to Cart</span>
+    </Link>
+
+    {/* Center content */}
+    <div className="text-center">
+      <h1
+        className="font-display text-4xl font-black tracking-tight md:text-5xl"
+        style={{
+          color: '#064e3b',
+          textShadow:
+            '2px 2px 0px rgba(255,255,255,0.8), 4px 4px 12px rgba(6,78,59,0.15)',
+        }}
+      >
         Checkout
       </h1>
-      <p className="mt-1 text-sm text-gray-600">
-        Complete your order in 3 steps
+      <p
+        className="mt-3 text-base font-medium"
+        style={{ color: '#4b5563' }}
+      >
+        Complete your order in 2 simple steps
       </p>
+    </div>
+  </div>
 
-      <form onSubmit={handleSubmit} className="mt-8">
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* LEFT: Form */}
-          <div className="space-y-6 lg:col-span-2">
-            {/* Step 1: Contact Info */}
-            <div className="rounded-xl border bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green-100 text-sm font-bold text-brand-green-700">
-                  1
-                </span>
-                <h2 className="font-display text-lg font-bold">
-                  Your Details
-                </h2>
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-6 lg:grid-cols-3">
+            {/* LEFT: Form */}
+            <div className="space-y-6 lg:col-span-2">
+              {/* Step 1: Contact Info */}
+              <div
+                className="rounded-3xl p-6 md:p-8"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)',
+                  boxShadow:
+                    '12px 12px 32px rgba(22,163,74,0.1), -8px -8px 24px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)',
+                }}
+              >
+                <div className="mb-6 flex items-center gap-3">
+                  <div
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl font-display text-lg font-bold"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                      color: '#ffffff',
+                      boxShadow:
+                        '4px 4px 10px rgba(22,163,74,0.3), inset -2px -2px 4px rgba(0,0,0,0.1), inset 2px 2px 4px rgba(255,255,255,0.25)',
+                    }}
+                  >
+                    1
+                  </div>
+                  <div>
+                    <h2
+                      className="font-display text-xl font-bold"
+                      style={{ color: '#064e3b' }}
+                    >
+                      Your Details
+                    </h2>
+                    <p className="text-xs" style={{ color: '#6b7280' }}>
+                      We'll use this to confirm your order
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  <div>
+                    <label
+                      htmlFor="name"
+                      className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+                      style={{ color: '#374151' }}
+                    >
+                      <User className="h-4 w-4" style={{ color: '#16a34a' }} />
+                      Full Name *
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      placeholder="e.g. Rahul Kumar"
+                      value={form.customer_name}
+                      onChange={(e) =>
+                        setForm({ ...form, customer_name: e.target.value })
+                      }
+                      className="w-full rounded-2xl px-4 py-3.5 text-sm outline-none transition focus:ring-2"
+                      style={{
+                        background: '#f9fafb',
+                        color: '#111827',
+                        boxShadow:
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)',
+                        border: 'none',
+                      }}
+                      onFocus={(e) => {
+                        e.target.style.boxShadow =
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9), 0 0 0 3px rgba(34,197,94,0.15)';
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.boxShadow =
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)';
+                      }}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="phone"
+                      className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+                      style={{ color: '#374151' }}
+                    >
+                      <Phone className="h-4 w-4" style={{ color: '#16a34a' }} />
+                      Mobile Number *
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      placeholder="e.g. 9876543210"
+                      maxLength={10}
+                      value={form.customer_phone}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          customer_phone: e.target.value.replace(/\D/g, ''),
+                        })
+                      }
+                      className="w-full rounded-2xl px-4 py-3.5 text-sm outline-none transition"
+                      style={{
+                        background: '#f9fafb',
+                        color: '#111827',
+                        boxShadow:
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)',
+                        border: 'none',
+                      }}
+                      onFocus={(e) => {
+                        e.target.style.boxShadow =
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9), 0 0 0 3px rgba(34,197,94,0.15)';
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.boxShadow =
+                          'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)';
+                      }}
+                      required
+                    />
+                    <p
+                      className="mt-2 flex items-center gap-1 text-xs"
+                      style={{ color: '#6b7280' }}
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      10-digit Indian mobile number
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="name">
-                    <User className="mr-1 inline h-3.5 w-3.5" />
-                    Full Name *
-                  </Label>
-                  <Input
-                    id="name"
-                    placeholder="e.g. Rahul Kumar"
-                    value={form.customer_name}
-                    onChange={(e) =>
-                      setForm({ ...form, customer_name: e.target.value })
-                    }
-                    className="mt-1.5"
-                    required
+              {/* Step 2: Delivery Location */}
+              <div
+                className="rounded-3xl p-6 md:p-8"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)',
+                  boxShadow:
+                    '12px 12px 32px rgba(22,163,74,0.1), -8px -8px 24px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)',
+                }}
+              >
+                <div className="mb-6 flex items-center gap-3">
+                  <div
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl font-display text-lg font-bold"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                      color: '#ffffff',
+                      boxShadow:
+                        '4px 4px 10px rgba(22,163,74,0.3), inset -2px -2px 4px rgba(0,0,0,0.1), inset 2px 2px 4px rgba(255,255,255,0.25)',
+                    }}
+                  >
+                    2
+                  </div>
+                  <div>
+                    <h2
+                      className="font-display text-xl font-bold"
+                      style={{ color: '#064e3b' }}
+                    >
+                      Delivery Location
+                    </h2>
+                    <p className="text-xs" style={{ color: '#6b7280' }}>
+                      We deliver within 5 KM
+                    </p>
+                  </div>
+                </div>
+
+                {/* GPS Button — Clay Style */}
+                <button
+                  type="button"
+                  onClick={geo.requestLocation}
+                  disabled={geo.loading}
+                  className="mb-5 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                    color: '#065f46',
+                    border: '2px solid #86efac',
+                    boxShadow:
+                      '6px 6px 16px rgba(22,163,74,0.15), -4px -4px 12px rgba(255,255,255,0.9), inset -2px -2px 4px rgba(22,163,74,0.05), inset 2px 2px 4px rgba(255,255,255,0.8)',
+                  }}
+                >
+                  {geo.loading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Getting your location...
+                    </>
+                  ) : (
+                    <>
+                      <Navigation className="h-5 w-5" />
+                      📍 Use My Current Location
+                    </>
+                  )}
+                </button>
+
+                {geo.error && (
+                  <div
+                    className="mb-4 rounded-2xl p-3 text-xs font-medium"
+                    style={{
+                      background: '#fef2f2',
+                      color: '#dc2626',
+                      boxShadow:
+                        'inset 2px 2px 6px rgba(220,38,38,0.1), inset -2px -2px 6px rgba(255,255,255,0.7)',
+                    }}
+                  >
+                    ⚠️ {geo.error}
+                  </div>
+                )}
+
+                {/* Map Picker */}
+                <MapPicker
+                  value={location}
+                  onChange={(lat, lng) => setLocation({ lat, lng })}
+                />
+
+                {/* Distance Result */}
+                <div className="mt-5">
+                  <DistanceBadge
+                    eligible={distance.result?.eligible ?? null}
+                    distanceKm={distance.result?.distance_km}
+                    loading={distance.loading}
+                    message={distance.result?.message}
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="phone">
-                    <Phone className="mr-1 inline h-3.5 w-3.5" />
-                    Mobile Number *
-                  </Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="e.g. 9876543210"
-                    maxLength={10}
-                    value={form.customer_phone}
+                {/* Address */}
+                <div className="mt-5">
+                  <label
+                    htmlFor="address"
+                    className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+                    style={{ color: '#374151' }}
+                  >
+                    <Home className="h-4 w-4" style={{ color: '#16a34a' }} />
+                    Full Address *
+                  </label>
+                  <textarea
+                    id="address"
+                    placeholder="House no., street, area, landmark, city, pincode"
+                    value={form.delivery_address}
                     onChange={(e) =>
-                      setForm({
-                        ...form,
-                        customer_phone: e.target.value.replace(/\D/g, ''),
-                      })
+                      setForm({ ...form, delivery_address: e.target.value })
                     }
-                    className="mt-1.5"
+                    rows={3}
+                    className="w-full resize-none rounded-2xl px-4 py-3.5 text-sm outline-none transition"
+                    style={{
+                      background: '#f9fafb',
+                      color: '#111827',
+                      boxShadow:
+                        'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)',
+                      border: 'none',
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.boxShadow =
+                        'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9), 0 0 0 3px rgba(34,197,94,0.15)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.boxShadow =
+                        'inset 3px 3px 8px rgba(0,0,0,0.05), inset -3px -3px 8px rgba(255,255,255,0.9)';
+                    }}
                     required
                   />
-                  <p className="mt-1 text-xs text-gray-500">
-                    10-digit Indian mobile number
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT: Order Summary */}
+            <div className="lg:col-span-1">
+              <div
+                className="sticky top-24 rounded-3xl p-6"
+                style={{
+                  background:
+                    'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)',
+                  boxShadow:
+                    '12px 12px 32px rgba(22,163,74,0.15), -8px -8px 24px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)',
+                }}
+              >
+                <h2
+                  className="flex items-center gap-2 font-display text-lg font-bold"
+                  style={{ color: '#064e3b' }}
+                >
+                  <ShoppingBag className="h-5 w-5" style={{ color: '#16a34a' }} />
+                  Order Summary
+                </h2>
+
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {items.slice(0, 5).map((item) => (
+                    <li
+                      key={item.product_id}
+                      className="flex justify-between gap-2"
+                    >
+                      <span
+                        className="line-clamp-1"
+                        style={{ color: '#4b5563' }}
+                      >
+                        {item.quantity} × {item.name}
+                      </span>
+                      <span
+                        className="font-semibold"
+                        style={{ color: '#111827' }}
+                      >
+                        {formatCurrency(item.selling_price * item.quantity)}
+                      </span>
+                    </li>
+                  ))}
+                  {items.length > 5 && (
+                    <li className="text-xs" style={{ color: '#6b7280' }}>
+                      + {items.length - 5} more item
+                      {items.length - 5 !== 1 ? 's' : ''}
+                    </li>
+                  )}
+                </ul>
+
+                <div
+                  className="mt-5 space-y-2.5 border-t pt-4 text-sm"
+                  style={{ borderColor: 'rgba(22,163,74,0.15)' }}
+                >
+                  <div className="flex justify-between">
+                    <span style={{ color: '#4b5563' }}>Subtotal</span>
+                    <span
+                      className="font-medium"
+                      style={{ color: '#111827' }}
+                    >
+                      {formatCurrency(totals.subtotal)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span style={{ color: '#4b5563' }}>Delivery</span>
+                    <span
+                      className="font-medium"
+                      style={{ color: totals.is_free_delivery ? '#16a34a' : '#111827' }}
+                    >
+                      {totals.is_free_delivery
+                        ? '✅ FREE'
+                        : formatCurrency(totals.delivery_charge)}
+                    </span>
+                  </div>
+                  <div
+                    className="flex justify-between border-t pt-3 text-lg font-bold"
+                    style={{ borderColor: 'rgba(22,163,74,0.15)' }}
+                  >
+                    <span style={{ color: '#064e3b' }}>Total</span>
+                    <span style={{ color: '#16a34a' }}>
+                      {formatCurrency(totals.total)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Submit — Clay WhatsApp Button */}
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl font-bold transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:transform-none"
+                  style={{
+                    background: canSubmit
+                      ? 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)'
+                      : 'linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%)',
+                    color: '#ffffff',
+                    boxShadow: canSubmit
+                      ? '8px 8px 20px rgba(37,211,102,0.35), -4px -4px 16px rgba(255,255,255,0.6), inset -2px -2px 6px rgba(0,0,0,0.15), inset 2px 2px 6px rgba(255,255,255,0.25)'
+                      : '4px 4px 12px rgba(0,0,0,0.1), -2px -2px 8px rgba(255,255,255,0.5)',
+                  }}
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      
+                      Send Order on WhatsApp
+                    </>
+                  )}
+                </button>
+
+                {!canSubmit && (
+                  <div
+                    className="mt-3 rounded-2xl p-3 text-center text-xs font-medium"
+                    style={{
+                      background: '#fef3c7',
+                      color: '#92400e',
+                      boxShadow:
+                        'inset 2px 2px 6px rgba(217,119,6,0.1), inset -2px -2px 6px rgba(255,255,255,0.7)',
+                    }}
+                  >
+                    {!isFormValid
+                      ? '✍️ Complete all fields above'
+                      : !location
+                      ? '📍 Set your delivery location'
+                      : !distance.result?.eligible
+                      ? '❌ Delivery not available at this location'
+                      : ''}
+                  </div>
+                )}
+
+                <Link
+                  href="/cart"
+                  className="mt-3 flex h-11 w-full items-center justify-center rounded-2xl text-sm font-semibold transition hover:-translate-y-0.5"
+                  style={{
+                    background: '#ffffff',
+                    color: '#6b7280',
+                    boxShadow:
+                      '4px 4px 12px rgba(0,0,0,0.06), -3px -3px 10px rgba(255,255,255,0.9)',
+                  }}
+                >
+                  Back to Cart
+                </Link>
+
+                {/* Trust badges */}
+                <div
+                  className="mt-6 space-y-2 rounded-2xl p-4"
+                  style={{
+                    background: 'rgba(240, 253, 244, 0.6)',
+                    boxShadow:
+                      'inset 2px 2px 6px rgba(22,163,74,0.05), inset -2px -2px 6px rgba(255,255,255,0.8)',
+                  }}
+                >
+                  <p
+                    className="flex items-center gap-2 text-xs font-medium"
+                    style={{ color: '#374151' }}
+                  >
+                    <span>✓</span> 5 KM home delivery
+                  </p>
+                  <p
+                    className="flex items-center gap-2 text-xs font-medium"
+                    style={{ color: '#374151' }}
+                  >
+                    <span>✓</span> Cash / UPI on delivery
+                  </p>
+                  <p
+                    className="flex items-center gap-2 text-xs font-medium"
+                    style={{ color: '#374151' }}
+                  >
+                    <span>✓</span> WhatsApp order confirmation
                   </p>
                 </div>
               </div>
             </div>
-
-            {/* Step 2: Delivery Location */}
-            <div className="rounded-xl border bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green-100 text-sm font-bold text-brand-green-700">
-                  2
-                </span>
-                <h2 className="font-display text-lg font-bold">
-                  Delivery Location
-                </h2>
-              </div>
-
-              {/* GPS Button */}
-              <button
-                type="button"
-                onClick={geo.requestLocation}
-                disabled={geo.loading}
-                className="mb-4 flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed border-brand-green-300 bg-brand-green-50 px-4 py-3 text-sm font-medium text-brand-green-700 transition hover:bg-brand-green-100 disabled:opacity-50"
-              >
-                {geo.loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Getting your location...
-                  </>
-                ) : (
-                  <>
-                    <Navigation className="h-4 w-4" />
-                    📍 Use My Current Location
-                  </>
-                )}
-              </button>
-
-              {geo.error && (
-                <p className="mb-3 text-xs text-red-600">{geo.error}</p>
-              )}
-
-              {/* Map Picker */}
-              <MapPicker value={location} onChange={(lat, lng) => setLocation({ lat, lng })} />
-
-              {/* Distance Result */}
-              <div className="mt-4">
-                <DistanceBadge
-                  eligible={distance.result?.eligible ?? null}
-                  distanceKm={distance.result?.distance_km}
-                  loading={distance.loading}
-                  message={distance.result?.message}
-                />
-              </div>
-
-              {/* Address Text */}
-              <div className="mt-4">
-                <Label htmlFor="address">
-                  <Home className="mr-1 inline h-3.5 w-3.5" />
-                  Full Address *
-                </Label>
-                <Textarea
-                  id="address"
-                  placeholder="House no., street, area, landmark, city, pincode"
-                  value={form.delivery_address}
-                  onChange={(e) =>
-                    setForm({ ...form, delivery_address: e.target.value })
-                  }
-                  className="mt-1.5"
-                  rows={3}
-                  required
-                />
-              </div>
-            </div>
           </div>
-
-          {/* RIGHT: Order Summary */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-24 rounded-xl border bg-white p-6 shadow-sm">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-                <ShoppingBag className="h-4 w-4" />
-                Order Summary
-              </h2>
-
-              <ul className="mt-4 space-y-2 text-sm">
-                {items.slice(0, 5).map((item) => (
-                  <li key={item.product_id} className="flex justify-between">
-                    <span className="line-clamp-1 text-gray-600">
-                      {item.quantity} × {item.name}
-                    </span>
-                    <span className="font-medium">
-                      {formatCurrency(item.selling_price * item.quantity)}
-                    </span>
-                  </li>
-                ))}
-                {items.length > 5 && (
-                  <li className="text-xs text-gray-500">
-                    + {items.length - 5} more item
-                    {items.length - 5 !== 1 ? 's' : ''}
-                  </li>
-                )}
-              </ul>
-
-              <div className="mt-4 space-y-2 border-t pt-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal</span>
-                  <span>{formatCurrency(totals.subtotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Delivery</span>
-                  <span>
-                    {totals.is_free_delivery
-                      ? '✅ FREE'
-                      : formatCurrency(totals.delivery_charge)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t pt-3 text-base font-bold">
-                  <span>Total</span>
-                  <span>{formatCurrency(totals.total)}</span>
-                </div>
-              </div>
-
-              {/* Submit */}
-              <button
-  type="submit"
-  disabled={!canSubmit}
-  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-md font-medium transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-  style={{
-    backgroundColor: canSubmit ? '#25D366' : '#cccccc',
-    color: '#ffffff',
-  }}
->
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>💬 Send Order on WhatsApp</>
-                )}
-              </button>
-
-              {!canSubmit && (
-                <p className="mt-2 text-center text-xs text-gray-500">
-                  {!isFormValid
-                    ? 'Complete all fields above'
-                    : !location
-                    ? 'Set your delivery location'
-                    : !distance.result?.eligible
-                    ? 'Delivery not available at this location'
-                    : ''}
-                </p>
-              )}
-
-              <Link
-                href="/cart"
-                className="mt-3 flex h-10 w-full items-center justify-center rounded-md border text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                Back to Cart
-              </Link>
-            </div>
-          </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }
